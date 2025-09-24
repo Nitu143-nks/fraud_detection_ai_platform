@@ -1,0 +1,60 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.db
+*.sqlite3
+
+# ========================
+# Virtual Environments
+# ========================
+.env
+venv/
+.venv/
+env/
+
+# ========================
+# Jupyter
+# ========================
+.ipynb_checkpoints/
+
+# ========================
+# VS Code
+# ========================
+.vscode/
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+*.out
+
+# ========================
+# Data (raw & processed)
+# ========================
+data/raw/*
+data/processed/*
+*.csv
+*.tsv
+*.json
+*.xlsx
+*.pkl
+*.npz
+
+# ========================
+# Models / Artifacts
+# ========================
+models/*
+!models/demo_model.pkl   # keep small demo model for Streamlit
+!models/metrics.json     # keep metrics file
+!models/shap_values_sample.npz  # keep sample SHAP values
+
+# ========================
+# Docker / Postgres
+# ========================
+postgres_data/

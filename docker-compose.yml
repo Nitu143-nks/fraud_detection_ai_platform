@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:14
+    container_name: fraud_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: fraud_user
+      POSTGRES_PASSWORD: fraud_pass
+      POSTGRES_DB: fraud_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  spark:
+    image: bitnami/spark:latest
+    container_name: fraud_spark
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+
+  airflow:
+    image: apache/airflow:2.6.2
+    container_name: fraud_airflow
+    restart: always
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://fraud_user:fraud_pass@postgres:5432/fraud_db
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./src/pipelines:/opt/airflow/dags
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: fraud-api:latest
+    container_name: fraud_api
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - spark
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    image: fraud-ui:latest
+    container_name: fraud_dashboard
+    restart: always
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
